@@ -1,0 +1,80 @@
+File SHA-256: b15d9bbd299f184cc0c4c48cd4176da197e99bebc47ccec766cfa8ecf0723f35
+
+=== FIRST 50 LINES ===
+  1: <doc id="mes01a1.htm">
+  2: <title>
+  3: ልዩ	ADJ	lyu
+  4: ዞኑ	N	zonu
+  5: ያስገነባቸው	VREL	yasgenebacew
+  6: ፕሮጀክቶች	N	projektoc
+  7: 50ሺ	NUMCR	50xi
+  8: ነዋሪዎችን	N	newariwocn
+  9: ተጠቃሚ	ADJ	teTeqami
+ 10: አደረጉ	V	aderegu
+ 11: ።	PUNC	::
+ 12: </title>
+ 13: <dateline place="አዳማ" month="መስከረም" date="1/1994/(WIC)/" />
+ 14: በአዳማ	NP	beadama
+ 15: ልዩ	ADJ	lyu
+ 16: ዞን	N	zon
+ 17: በተጠናቀቀው	VP	beteTenaqeqew
+ 18: የበጀት	NP	yebejet
+ 19: አመት	N	amet
+ 20: በ6.8ሚሊየን	NUMP	be6.8miliyen
+ 21: ብር	N	br
+ 22: ከተጀመሩት	VP	ketejemerut
+ 23: 12	NUMCR	12
+ 24: ፕሮጀክቶች	N	projektoc
+ 25: መካከል	PREP	mekakel
+ 26: አብዛኞቹ	ADJ	abzaNocu
+ 27: ተጠናቅቀው	V	teTenaqqew
+ 28: 50ሺ	NUMCR	50xi
+ 29: ነዋሪዎችን	N	newariwocn
+ 30: ተጠቃሚ	N	teTeqami
+ 31: ማድረጋቸው	VN	madregacew
+ 32: ተገለጸ	V	tegeleSe
+ 33: ።	PUNC	::
+ 34: በልዩ	ADJP	belyu
+ 35: ዞኑ	N	zonu
+ 36: የቴክኒክ	NP	yetEknik
+ 37: አገልግሎትና	NC	agelglotna
+ 38: የከተማ	NP	yeketema
+ 39: ቦታ	N	bota
+ 40: አስተዳደር	N	astedader
+ 41: ክፍል	N	kfl
+ 42: ሃላፊ	N	halafi
+ 43: አቶ	ADJ	ato
+ 44: ግዛው	N	gzaw
+ 45: ድንቁ	N	dnqu
+ 46: ዛሬ	ADV	zarE
+ 47: ለዋልታ	NP	lewalta
+ 48: እንፎርሜሽን	N	InformExn
+ 49: ማእከል	N	maIkel
+ 50: እንደገለጹት	VP	IndegeleSut
+
+=== MARKUP TAGS FOUND ===
+  <doc> : 1065
+  <title> : 1065
+  </title> : 1065
+  <dateline> : 1065
+
+=== TOKEN LINE COLUMN COUNTS ===
+  3_cols : 200545
+  2_cols : 16
+
+=== SAMPLE WEIRD / NON-2-COL LINES (up to 15) ===
+  Line 3: ['ልዩ', 'ADJ', 'lyu']
+  Line 4: ['ዞኑ', 'N', 'zonu']
+  Line 5: ['ያስገነባቸው', 'VREL', 'yasgenebacew']
+  Line 6: ['ፕሮጀክቶች', 'N', 'projektoc']
+  Line 7: ['50ሺ', 'NUMCR', '50xi']
+  Line 8: ['ነዋሪዎችን', 'N', 'newariwocn']
+  Line 9: ['ተጠቃሚ', 'ADJ', 'teTeqami']
+  Line 10: ['አደረጉ', 'V', 'aderegu']
+  Line 11: ['።', 'PUNC', '::']
+  Line 14: ['በአዳማ', 'NP', 'beadama']
+  Line 15: ['ልዩ', 'ADJ', 'lyu']
+  Line 16: ['ዞን', 'N', 'zon']
+  Line 17: ['በተጠናቀቀው', 'VP', 'beteTenaqeqew']
+  Line 18: ['የበጀት', 'NP', 'yebejet']
+  Line 19: ['አመት', 'N', 'amet']

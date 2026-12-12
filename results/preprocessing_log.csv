@@ -1,0 +1,4 @@
+decision,reason,count,examples
+dropped_token,empty_word_or_tag,31,line 20093: '\tV\t' | line 23201: '\tPUNC\t' | line 28925: '\tPUNC\t'
+dropped_token,malformed_2col_missing_pos_tag,15,line 34243: 1 298	1 298 | line 42943: 1	1 | line 47993: 1	1
+fixed_tag,missing_punc_tag_for_full_stop,1,line 10941: ።	::

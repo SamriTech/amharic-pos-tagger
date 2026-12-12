@@ -1,0 +1,43 @@
+--- Context around line 10941 ---
+  10939: ለመረዳት	NP	lemeredat
+  10940: ተችሏል	V	teclWal
+  10941: ።	::
+  10942: <doc id="mes17a3.htm">
+  10943: <title>
+--- Context around line 34243 ---
+  34241: ዘግቧል	V	zegbWal
+  34242: ።	PUNC	::
+  34243: 1 298	1 298
+  34244: <doc id="tik10a3.htm">
+  34245: <title>
+--- Context around line 42943 ---
+  42941: አስታውቀዋል	V	astawqewal
+  42942: ።	PUNC	::
+  42943: 1	1
+  42944: <doc id="tik18a1.htm">
+  42945: <title>
+--- Context around line 20093 ---
+  20091: እገዛ	N	Igeza
+  20092: እንደሚኖረው	VP	Indeminorew
+  20093: 	V	
+  20094: አስረድተው	V	asredtew
+  20095: ፤	PUNC	;
+--- Context around line 23201 ---
+  23199: 715	NUMCR	715
+  23200: የእርሻ	NP	yeIrxa
+  23201: 	PUNC	
+  23202: ሀብረትስራ	N	hebretsra
+  23203: ማሀበራት	N	maheberat
+
+--- PUNC '.' or '!' or any '?' tokens ---
+  Line 6465: ['!', 'PUNC', '!']
+  Line 57263: ['!', 'PUNC', '!']
+  Line 59394: ['!', 'PUNC', '!']
+  Line 59399: ['!', 'PUNC', '!']
+  Line 114895: ['.', 'PUNC', '.']
+  Line 114897: ['.', 'PUNC', '.']
+  Line 114907: ['.', 'PUNC', '.']
+  Line 114909: ['.', 'PUNC', '.']
+  Line 121437: ['!', 'PUNC', '!']
+  Line 121441: ['!', 'PUNC', '!']
+  Line 121445: ['!', 'PUNC', '!']
