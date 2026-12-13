@@ -1,12 +1,13 @@
 """Person 4 checks: metric arithmetic, baseline rules and test-set protection."""
 
+import hashlib
 import json
 import tempfile
 import unittest
 from pathlib import Path
 
 from src.baseline import MostFrequentTagBaseline
-from src.evaluate import compute_metrics, confusion_counts, record_test_run, top_confusions
+from src.evaluate import compute_metrics, confusion_counts, file_sha256, matches_digest, record_test_run, top_confusions
 
 # Hand-labelled example. X never occurs and is never predicted.
 LABELS = ["ADJ", "N", "V", "X"]
@@ -84,6 +85,19 @@ class BaselineTests(unittest.TestCase):
     def test_vocabulary_must_come_from_training(self):
         with self.assertRaises(ValueError):
             MostFrequentTagBaseline.train(self.TRAIN, {"a", "never-seen"})
+
+
+class ChecksumTests(unittest.TestCase):
+    def test_line_endings_are_ignored_but_content_is_not(self):
+        with tempfile.TemporaryDirectory() as folder:
+            windows, unix = Path(folder) / "a.json", Path(folder) / "b.json"
+            windows.write_bytes(b"{\r\n}\r\n")
+            unix.write_bytes(b"{\n}\n")
+            self.assertEqual(file_sha256(windows), file_sha256(unix))
+            for path in (windows, unix):
+                for recorded in (windows, unix):
+                    self.assertTrue(matches_digest(path, hashlib.sha256(recorded.read_bytes()).hexdigest()))
+                self.assertFalse(matches_digest(path, hashlib.sha256(b"{1}").hexdigest()))
 
 
 class TestSetProtection(unittest.TestCase):
