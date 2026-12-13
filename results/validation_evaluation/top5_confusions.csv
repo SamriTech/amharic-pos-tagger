@@ -1,0 +1,6 @@
+rank,gold_tag,predicted_tag,count,share_of_gold_tag,share_of_all_errors
+1,N,NP,418,0.055342,0.093304
+2,VP,NP,264,0.153757,0.058929
+3,NP,N,241,0.067318,0.053795
+4,NP,VP,218,0.060894,0.048661
+5,VP,N,183,0.106581,0.040848

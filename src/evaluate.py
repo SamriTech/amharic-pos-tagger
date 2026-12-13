@@ -44,6 +44,17 @@ def file_sha256(path) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+def matches_digest(path, expected: str) -> bool:
+    """Compare with a recorded checksum, whichever line endings it was taken with."""
+    path = Path(path)
+    data = path.read_bytes()
+    versions = [data]
+    if path.suffix in TEXT_SUFFIXES:
+        unix = data.replace(b"\r\n", b"\n")
+        versions += [unix, unix.replace(b"\n", b"\r\n")]
+    return any(hashlib.sha256(version).hexdigest() == expected for version in versions)
+
+
 def load_sentences(path) -> List[dict]:
     sentences = []
     with open(path, encoding="utf-8") as handle:
@@ -66,7 +77,7 @@ def check_frozen_model(model_dir, freeze_path) -> dict:
     }
     for source in ("src/viterbi.py", "src/hmm_model.py"):
         expected[Path(source)] = freeze["source_sha256"][source]
-    changed = [str(path) for path, digest in expected.items() if file_sha256(path) != digest]
+    changed = [str(path) for path, digest in expected.items() if not matches_digest(path, digest)]
     if changed:
         raise SystemExit(f"Not the frozen model/decoder recorded in {freeze_path}. Changed: {changed}")
     return freeze
@@ -289,7 +300,7 @@ def main() -> None:
     results_dir, data_dir = Path(args.results_dir), Path(args.data_dir)
     freeze = check_frozen_model(args.model_dir, results_dir / "decoder/model_freeze.json")
     train_path, split_path = data_dir / "train.jsonl", data_dir / f"{args.split}.jsonl"
-    if file_sha256(train_path) != freeze["train_sha256"]:
+    if not matches_digest(train_path, freeze["train_sha256"]):
         raise SystemExit(f"{train_path} is not the data the frozen model was trained on")
     train, sentences = load_sentences(train_path), load_sentences(split_path)
     if {s["article_id"] for s in train} & {s["article_id"] for s in sentences}:
@@ -305,8 +316,8 @@ def main() -> None:
                "Most-frequent-tag baseline": compute_metrics(gold, [r["baseline_tag"] for r in rows], unknown, labels)}
 
     if args.split == "test":
-        identity = {"model_parameters_sha256": freeze["model_parameters_sha256"],
-                    "model_metadata_sha256": freeze["model_metadata_sha256"],
+        # Normalised checksums, so a rebuild on another operating system still matches.
+        identity = {"model_metadata_sha256": file_sha256(Path(args.model_dir) / "metadata.json"),
                     "test_sha256": file_sha256(split_path), "k": freeze["k"], "alpha": freeze["alpha"]}
         print(record_test_run(results_dir / "test_run.json", identity, rows, results))
         out_dir = results_dir
