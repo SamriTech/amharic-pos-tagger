@@ -1,0 +1,19 @@
+/home/welela/.config/matplotlib is not a writable directory
+Matplotlib created a temporary cache directory at /tmp/matplotlib-djvfeuom because there was an issue with the default path (/home/welela/.config/matplotlib); it is highly recommended to set the MPLCONFIGDIR environment variable to a writable directory, in particular to speed up the import of Matplotlib and to better support multiprocessing.
+=== HMM TRAINING & VALIDATION GRID COMPLETE ===
+Decoder used       : src.viterbi.decode
+Training sentences : 6417
+Training tokens    : 158774
+Tag inventory |T|  : 31
+
+--- Validation Grid ---
+  k    alpha      |V|  val_unk%    val_acc  known_acc    unk_acc   sel
+  1   1.0000    12122    19.16%     75.93%     86.17%     32.70%
+  1   0.1000    12122    19.16%     78.73%     89.34%     33.98%
+  1   0.0100    12122    19.16%     78.88%     89.49%     34.13%     *
+  2   1.0000     7869    22.80%     75.11%     87.83%     32.05%
+  2   0.1000     7869    22.80%     77.01%     89.86%     33.48%
+  2   0.0100     7869    22.80%     77.15%     89.97%     33.75%
+
+Selected config: k=1, alpha=0.01, |V|=12122 (+1 <UNK>), val_accuracy=0.788829
+Saved model to 'model/' and exports to 'results/'.

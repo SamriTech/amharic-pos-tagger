@@ -1,0 +1,12 @@
+TRAINED WIC MODEL — NUMERICAL STABILITY DEMONSTRATION
+Input: synthetic long stress sentence built from validation tokens; not a natural corpus record
+Source: validation / tik20a8.htm_s3
+Tokens: 124; positive factors: 248
+Raw float64 product: 0.0
+Log-space score: -767.181220874813448
+First zero at factor: 240
+The product was multiplied factor by factor; it is not exp(log_score) or a hard-coded zero.
+No zero-probability event is involved. The same factors independently reproduce the log score.
+The assignment illustration (1e-5)^40 = 1e-200 does not itself underflow float64.
+This input is a numerical test, not the held-out WIC evaluation set.
+See decoder/underflow_input.json, underflow_factors.csv and underflow_path.tsv.

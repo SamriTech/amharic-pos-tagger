@@ -1,0 +1,19 @@
+{
+  "arrays_identical_to_person2_original": {
+    "pi": true,
+    "A": true,
+    "B": true,
+    "log_pi": true,
+    "log_A": true,
+    "log_B": true
+  },
+  "all_six_validation_rows_identical": true,
+  "previous_decoder_source": "internal_viterbi_fallback",
+  "current_decoder_source": "src.viterbi.decode",
+  "metadata_changed_fields": [
+    "decoder_source"
+  ],
+  "command_executed": "python3 -m src.train",
+  "held_out_test_used": false,
+  "serialization_note": "Rerun proved exact numeric equality. Original NPZ, CSV and heatmap bytes retained to avoid timestamp, newline and rendering-only changes; metadata updates decoder_source only."
+}

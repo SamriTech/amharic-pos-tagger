@@ -1,0 +1,5 @@
+position,word,selected_tag,previous_tag
+4,።,PUNC,V
+3,ተመዝግበዋል,V,N
+2,መራጮች,N,ADJP
+1,የሚበልጡ,ADJP,START

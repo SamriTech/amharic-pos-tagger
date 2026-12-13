@@ -1,0 +1,139 @@
+{
+  "status": "Task 3 trained-model implementation and evidence generated; human peer approval pending",
+  "model": {
+    "model_parameters_sha256": "4927bd09d8b0351320f038040f6e4dbaa0acabd86a352f3c2a8bdbd5b90b9293",
+    "model_metadata_sha256": "7a183cd24fe3fa8b26253d568027f90cb3a206e481ee96e1c9b404b23603ab71",
+    "train_sha256": "fb30bf75dd8a5c148608a88c666c6a32f85fb4342b02c5296d56357271208869",
+    "validation_sha256": "0824e354bbfa1e3bbdaf3c99e6978db6e89273cd135ead2434407e462accaac4",
+    "alpha": 0.01,
+    "k": 1,
+    "seed": 42,
+    "decoder_source": "src.viterbi.decode",
+    "tag_order": [
+      "ADJ",
+      "ADJC",
+      "ADJP",
+      "ADJPC",
+      "ADV",
+      "AUX",
+      "CONJ",
+      "INT",
+      "N",
+      "NC",
+      "NP",
+      "NPC",
+      "NUMC",
+      "NUMCR",
+      "NUMOR",
+      "NUMP",
+      "NUMPC",
+      "PREP",
+      "PREPC",
+      "PRON",
+      "PRONC",
+      "PRONP",
+      "PRONPC",
+      "PUNC",
+      "UNC",
+      "V",
+      "VC",
+      "VN",
+      "VP",
+      "VPC",
+      "VREL"
+    ],
+    "vocabulary_size": 12122,
+    "unknown_index": 12122,
+    "source_sha256": {
+      "src/viterbi.py": "07523e851882e2a347af37e97ada9c691dc7cc45b0d652077f3a7b6f5b87eecf",
+      "src/hmm_model.py": "f1295932136297206e57c271fdd5bf1c6ed8eaf41d4098bb2ffc7e3c6bdab4e2",
+      "src/decoder_evidence.py": "babe28509fd97fe801849a871218ece1947bab15ec4d28bde6b52a3211c829c1",
+      "src/cli.py": "8cc57ccc12560a17fb810406840b0b0e6db5d0ebd7a2cde6c8c3307e7c60eee9",
+      "src/tokenize.py": "844181bd3a39c101b8483c6dc3a3f118aa6e5d7f7f47ffc65f7de03930a61d1e",
+      "src/train.py": "fa320d89e42e713f04b5d3cea3201389faa4f85f49c2f6ba3a7c58889280771e"
+    }
+  },
+  "trace": {
+    "source_split": "train",
+    "source_sentence_id": "tik30a2.htm_s4",
+    "article_id": "tik30a2.htm",
+    "words": [
+      "የሚበልጡ",
+      "መራጮች",
+      "ተመዝግበዋል",
+      "።"
+    ],
+    "gold_tags_for_context_only": [
+      "VP",
+      "N",
+      "V",
+      "PUNC"
+    ],
+    "predicted_tags": [
+      "ADJP",
+      "N",
+      "V",
+      "PUNC"
+    ],
+    "unknown_mask": [
+      false,
+      false,
+      false,
+      false
+    ],
+    "tag_count": 31,
+    "log_score": -29.482417558003462,
+    "joint_probability": 1.5701774695771395e-13,
+    "decimal_scores_and_backpointers_match": true,
+    "exhaustive_check": {
+      "paths_enumerated": 923521,
+      "best_probability": 1.5701774695771413e-13,
+      "best_log_score": -29.482417558003462,
+      "best_tags": [
+        "ADJP",
+        "N",
+        "V",
+        "PUNC"
+      ]
+    },
+    "interpretation": "Illustration from training data; not an accuracy experiment or human peer approval."
+  },
+  "examples_count": 5,
+  "examples_with_unknown": 5,
+  "underflow": {
+    "source_split": "validation",
+    "source_sentence_id": "tik20a8.htm_s3",
+    "input_kind": "synthetic long stress sentence built from validation tokens; not a natural corpus record",
+    "body_repetitions": 2,
+    "token_count": 124,
+    "factor_count": 248,
+    "raw_float64_product": 0.0,
+    "log_score": -767.1812208748134,
+    "first_zero_factor_1based": 240,
+    "all_factors_positive": true
+  },
+  "validation": {
+    "sentences_checked": 847,
+    "fallback_prediction_differences": 0,
+    "fallback_score_differences": 0,
+    "metrics": {
+      "val_tokens": 21215,
+      "val_known_tokens": 17151,
+      "val_unk_tokens": 4064,
+      "val_unk_rate": 0.19156257365071883,
+      "val_accuracy": 0.7888286589677115,
+      "val_known_accuracy": 0.8948749344061571,
+      "val_unk_accuracy": 0.34128937007874016
+    },
+    "recorded_val_accuracy": 0.7888286589677115
+  },
+  "python": "3.14.4",
+  "numpy": "2.3.5",
+  "held_out_test_evaluation_performed": false,
+  "pending_dependencies": [
+    "Person 2 independent review",
+    "Person 4 evaluation code for P3 review",
+    "Person 5 frozen GPAC annotation batch",
+    "Final WIC/GPAC error cases from P4/P5"
+  ]
+}

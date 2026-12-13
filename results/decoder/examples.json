@@ -1,0 +1,188 @@
+[
+  {
+    "sentence_id": "DEMO01",
+    "source": "Person 1 demo_sentences.txt",
+    "sentence": "ኢትዮጵያ በአፍሪካ ቀንድ የምትገኝ ታሪካዊ ሀገር ናት።",
+    "words": [
+      "ኢትዮጵያ",
+      "በአፍሪካ",
+      "ቀንድ",
+      "የምትገኝ",
+      "ታሪካዊ",
+      "ሀገር",
+      "ናት",
+      "።"
+    ],
+    "predicted_tags": [
+      "N",
+      "NP",
+      "N",
+      "VP",
+      "ADJ",
+      "N",
+      "V",
+      "PUNC"
+    ],
+    "unknown_mask": [
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      true,
+      false
+    ],
+    "log_score": -51.39933609347795
+  },
+  {
+    "sentence_id": "DEMO02",
+    "source": "Person 1 demo_sentences.txt",
+    "sentence": "ተማሪዎቹ የነገውን ፈተና በጥሩ ሁኔታ ለማለፍ እየተዘጋጁ ነው።",
+    "words": [
+      "ተማሪዎቹ",
+      "የነገውን",
+      "ፈተና",
+      "በጥሩ",
+      "ሁኔታ",
+      "ለማለፍ",
+      "እየተዘጋጁ",
+      "ነው",
+      "።"
+    ],
+    "predicted_tags": [
+      "N",
+      "NP",
+      "N",
+      "ADJP",
+      "N",
+      "VP",
+      "V",
+      "AUX",
+      "PUNC"
+    ],
+    "unknown_mask": [
+      false,
+      true,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false
+    ],
+    "log_score": -60.493988503599795
+  },
+  {
+    "sentence_id": "DEMO03",
+    "source": "Person 1 demo_sentences.txt",
+    "sentence": "ዛሬ ጠዋት በአዲስ አበባ ቀላል ዝናብ ዘነበ።",
+    "words": [
+      "ዛሬ",
+      "ጠዋት",
+      "በአዲስ",
+      "አበባ",
+      "ቀላል",
+      "ዝናብ",
+      "ዘነበ",
+      "።"
+    ],
+    "predicted_tags": [
+      "ADV",
+      "VP",
+      "ADJP",
+      "N",
+      "ADJ",
+      "N",
+      "N",
+      "PUNC"
+    ],
+    "unknown_mask": [
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "log_score": -59.261519043080824
+  },
+  {
+    "sentence_id": "DEMO04",
+    "source": "Person 1 demo_sentences.txt",
+    "sentence": "ቴክኖሎጂ በትምህርትና በጤና ዘርፍ ትልቅ ለውጥ እያመጣ ይገኛል።",
+    "words": [
+      "ቴክኖሎጂ",
+      "በትምህርትና",
+      "በጤና",
+      "ዘርፍ",
+      "ትልቅ",
+      "ለውጥ",
+      "እያመጣ",
+      "ይገኛል",
+      "።"
+    ],
+    "predicted_tags": [
+      "N",
+      "NPC",
+      "NP",
+      "N",
+      "ADJ",
+      "N",
+      "VP",
+      "V",
+      "PUNC"
+    ],
+    "unknown_mask": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false
+    ],
+    "log_score": -62.97631514786542
+  },
+  {
+    "sentence_id": "DEMO05",
+    "source": "Person 1 demo_sentences.txt",
+    "sentence": "ጓደኛዬ ከዩኒቨርሲቲ ከተመረቀ በኋላ አዲስ ሥራ ጀመረ።",
+    "words": [
+      "ጓደኛዬ",
+      "ከዩኒቨርሲቲ",
+      "ከተመረቀ",
+      "በኋላ",
+      "አዲስ",
+      "ሥራ",
+      "ጀመረ",
+      "።"
+    ],
+    "predicted_tags": [
+      "NP",
+      "N",
+      "NP",
+      "PREP",
+      "ADJ",
+      "N",
+      "V",
+      "PUNC"
+    ],
+    "unknown_mask": [
+      true,
+      true,
+      true,
+      false,
+      false,
+      true,
+      false,
+      false
+    ],
+    "log_score": -37.50617740898733
+  }
+]
