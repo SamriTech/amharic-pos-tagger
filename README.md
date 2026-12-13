@@ -59,8 +59,8 @@ amharic-pos-tagger/
 │
 ├── model/
 │   ├── .gitkeep                         # [Implemented]
-│   ├── parameters.npz                   # [Module Planned / Interface Defined] Smoothed pi, A, B & log arrays
-│   └── metadata.json                    # [Module Planned / Interface Defined] Tag order, vocab V, <UNK>, alpha, k
+│   ├── parameters.npz                   # [Implemented] Smoothed pi, A, B & log arrays
+│   └── metadata.json                    # [Implemented] Tag order, vocab V, <UNK>, alpha, k
 │
 ├── results/
 │   ├── corpus_summary.csv               # [Implemented] Subset & overall WIC corpus counts
@@ -69,19 +69,19 @@ amharic-pos-tagger/
 │   ├── wic_inspection.txt               # [Implemented] Initial raw format & SHA-256 inspection
 │   ├── wic_details.txt                  # [Implemented] Column, PUNC, and tag distribution checks
 │   ├── wic_edge_cases.txt               # [Implemented] Context dump for malformed/empty lines
-│   ├── cli_demo.tsv                     # [Module Planned / Interface Defined] Tagged CLI demo output
-│   ├── pi.csv                           # [Module Planned / Interface Defined] Initial probability vector
-│   ├── A.csv                            # [Module Planned / Interface Defined] Transition probability matrix
-│   ├── A_heatmap.png                    # [Module Planned / Interface Defined] Transition matrix visualization
-│   ├── B_top_words.csv                  # [Module Planned / Interface Defined] Top emitted tokens per POS tag
-│   ├── validation_grid.csv              # [Module Planned / Interface Defined] Hyperparameter grid search log
-│   ├── viterbi_trace.txt                # [Module Planned / Interface Defined] Step-by-step 3–4 word trace
-│   ├── underflow_demo.txt               # [Module Planned / Interface Defined] Float64 underflow vs. log-space
-│   ├── viterbi_samples.tsv              # [Module Planned / Interface Defined] Decoded sample sentences w/ <UNK>
-│   ├── test_evaluation.csv              # [Module Planned / Interface Defined] Frozen test metrics (overall/per-tag)
-│   ├── baseline_comparison.csv          # [Module Planned / Interface Defined] HMM vs. Most-Frequent-Tag baseline
-│   ├── confusion_matrix.png             # [Module Planned / Interface Defined] Row-normalized 31x31 matrix
-│   ├── top5_confusions.csv              # [Module Planned / Interface Defined] Top 5 off-diagonal tag confusions
+│   ├── cli_demo.tsv                     # [Implemented] Tagged CLI demo output
+│   ├── pi.csv                           # [Implemented] Initial probability vector
+│   ├── A.csv                            # [Implemented] Transition probability matrix
+│   ├── A_heatmap.png                    # [Implemented] Transition matrix visualization
+│   ├── B_top_words.csv                  # [Implemented] Top emitted tokens per POS tag
+│   ├── validation_grid.csv              # [Implemented] Hyperparameter grid search log
+│   ├── viterbi_trace.txt                # [Implemented] Step-by-step 3–4 word trace
+│   ├── underflow_demo.txt               # [Implemented] Float64 underflow vs. log-space
+│   ├── viterbi_samples.tsv              # [Implemented] Decoded sample sentences w/ <UNK>
+│   ├── test_evaluation.csv              # [Created by the final test run] Frozen test metrics (overall/per-tag)
+│   ├── baseline_comparison.csv          # [Created by the final test run] HMM vs. Most-Frequent-Tag baseline
+│   ├── confusion_matrix.png             # [Created by the final test run] Row-normalized 31x31 matrix
+│   ├── top5_confusions.csv              # [Created by the final test run] Top 5 off-diagonal tag confusions
 │   ├── gpac_auto.tsv                    # [Module Planned / Interface Defined] >= 500 auto-tagged GPAC sentences
 │   ├── gpac_annotation_agreement.csv    # [Module Planned / Interface Defined] Inter-annotator agreement metrics
 │   └── error_analysis.csv               # [Module Planned / Interface Defined] Categorized WIC & GPAC error cases
@@ -94,11 +94,11 @@ amharic-pos-tagger/
     ├── preprocess.py                    # [Implemented] WIC parser, cleaner, & 80/10/10 article splitter
     ├── tokenize.py                      # [Implemented] Shared raw-text Amharic tokenizer
     ├── cli.py                           # [Implemented] Saved-model command-line POS tagger
-    ├── train.py                         # [Module Planned / Interface Defined] HMM estimation & grid search
-    ├── viterbi.py                       # [Module Planned / Interface Defined] Log-space Viterbi decoder
-    ├── baseline.py                      # [Module Planned / Interface Defined] Most-frequent-tag baseline
-    ├── evaluate.py                      # [Module Planned / Interface Defined] Metrics & confusion matrix generator
-    ├── pipeline.py                      # [Module Planned / Interface Defined] End-to-end reproduction runner
+    ├── train.py                         # [Implemented] HMM estimation & grid search
+    ├── viterbi.py                       # [Implemented] Log-space Viterbi decoder
+    ├── baseline.py                      # [Implemented] Most-frequent-tag baseline
+    ├── evaluate.py                      # [Implemented] Metrics & confusion matrix generator
+    ├── pipeline.py                      # [Implemented] End-to-end reproduction runner
     └── gpac.py                          # [Module Planned / Interface Defined] GPAC sampling, tagging & analysis
 ```
 
@@ -165,14 +165,14 @@ Open a pull request against `main` once all verification checks pass. Do not com
 | `src/tokenize.py` | Shared Amharic raw-text tokenizer separating Ethiopic punctuation (`።`, `፣`, `፤`, `፥`, `፧`, etc.) and standard punctuation from lexical tokens. | Imported by `src/cli.py` and planned downstream modules |
 | `src/cli.py` | Loads serialized model artifacts from `model/` and tags interactive or file-based Amharic input. | `results/cli_demo.tsv` (when invoked with `--output-tsv`) |
 
-### 4.2 Planned Modules & Defined Interfaces
+### 4.2 Modelling, Evaluation & GPAC Modules
 
-* **`src/train.py`** `[Module Planned / Interface Defined]`
+* **`src/train.py`** `[Implemented]`
   * Computes $C_{\text{start}}(t)$, $C_{\text{pair}}(u, t)$, $C_{\text{out}}(u)$, and $C(t, w)$ strictly from `data/processed/train.jsonl`.
   * Runs grid search over $\alpha \in \{1.0, 0.1, 0.01\} \times k \in \{1, 2\}$ on `data/processed/validation.jsonl`.
   * Serializes the selected model to `model/parameters.npz` and `model/metadata.json`, and exports `results/pi.csv`, `results/A.csv`, `results/A_heatmap.png`, `results/B_top_words.csv`, and `results/validation_grid.csv`.
 
-* **`src/viterbi.py`** `[Module Planned / Interface Defined]`
+* **`src/viterbi.py`** `[Implemented]`
   * Implements log-space Viterbi decoding from scratch with backpointers.
   * Required public interface consumed by `src/cli.py` and `src/evaluate.py`:
     ```python
@@ -181,15 +181,17 @@ Open a pull request against `main` once all verification checks pass. Do not com
     ```
   * Generates `results/viterbi_trace.txt`, `results/underflow_demo.txt`, and `results/viterbi_samples.tsv`.
 
-* **`src/baseline.py`** `[Module Planned / Interface Defined]`
-  * Implements a Most-Frequent-Tag (MFT) baseline trained on `data/processed/train.jsonl` (mapping unseen tokens to the global majority tag).
+* **`src/baseline.py`** `[Implemented]`
+  * Most-Frequent-Tag (MFT) baseline from `data/processed/train.jsonl`. Known words get their most frequent training tag; unknown words get the most frequent tag overall.
+  * Uses the HMM's retained vocabulary, so both systems treat the same tokens as unknown. Ties go to the tag that is more frequent overall, then alphabetical order.
 
-* **`src/evaluate.py`** `[Module Planned / Interface Defined]`
-  * Evaluates the frozen HMM and MFT baseline **once** on `data/processed/test.jsonl`.
-  * Reports overall accuracy, known-word accuracy, `<UNK>` accuracy, per-tag Precision/Recall/F1, and macro/weighted F1 via `results/test_evaluation.csv`, `results/baseline_comparison.csv`, `results/confusion_matrix.png`, and `results/top5_confusions.csv`.
+* **`src/evaluate.py`** `[Implemented]`
+  * Scores the frozen HMM and the MFT baseline: overall/known/`<UNK>` accuracy, per-tag precision/recall/F1, macro and weighted F1, raw and row-normalised confusion matrices, and the five most frequent confusions.
+  * Macro F1 covers all 31 tags, with undefined scores set to 0. Macro F1 over only the tags present in the split is also reported.
+  * Stops if the model or decoder differs from `results/decoder/model_freeze.json`. The first test run is recorded in `results/test_run.json`; later runs must reproduce it exactly.
 
-* **`src/pipeline.py`** `[Module Planned / Interface Defined]`
-  * One-command orchestrator reproducing preprocessing, training, validation selection, frozen test evaluation, and artifact generation from raw data using fixed seeds.
+* **`src/pipeline.py`** `[Implemented]`
+  * Rebuilds the results from the raw corpus in `build/pipeline/`, then compares each file with the committed copy. It never overwrites the frozen model. Runs `src/gpac.py` once that module exists.
 
 * **`src/gpac.py`** `[Module Planned / Interface Defined]`
   * Extracts and segments $\ge 500$ GPAC sentences, tokenizes with `src/tokenize.py`, applies the frozen HMM tagger, measures `<UNK>` rate, computes inter-annotator agreement on `data/gpac_gold_20.tsv`, and logs error analysis into `results/error_analysis.csv`.
@@ -223,9 +225,24 @@ PYTHONUTF8=1 python -m src.cli --model-dir model
 PYTHONUTF8=1 python -m src.cli --model-dir model --input-file data/demo_sentences.txt --output-tsv results/cli_demo.tsv
 ```
 
-### 5.4 Full End-to-End Pipeline *(Planned)*
+### 5.4 Evaluation
+```bash
+# Validation split: for development, can be repeated freely -> results/validation_evaluation/
+PYTHONUTF8=1 python -m src.evaluate
+
+# Test split: once, after the model is frozen and reviewed -> results/
+PYTHONUTF8=1 python -m src.evaluate --split test --final
+```
+
+### 5.5 Full End-to-End Pipeline
 ```bash
 PYTHONUTF8=1 python -m src.pipeline
+```
+Rebuilds the split, model, decoder evidence, CLI demo and evaluation from `data/raw/wic.vert.gz` and reports whether each file matches the saved one. The exit code is 0 only if all of them match. The test set is included once `results/test_run.json` exists.
+
+### 5.6 Automated Tests
+```bash
+PYTHONUTF8=1 python -m pytest -q
 ```
 
 ---
