@@ -24322,7 +24322,7 @@
   "k": 1,
   "seed": 42,
   "selection_rule": "max(val_accuracy), tie-break min(k) then min(alpha)",
-  "decoder_source": "internal_viterbi_fallback",
+  "decoder_source": "src.viterbi.decode",
   "num_train_sentences": 6417,
   "num_train_tokens": 158774,
   "train_unk_tokens": 16973,

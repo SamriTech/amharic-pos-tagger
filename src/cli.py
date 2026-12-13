@@ -21,7 +21,9 @@ def load_model(model_dir: str):
     with open(meta_path, "r", encoding="utf-8") as f:
         metadata = json.load(f)
 
-    params = np.load(param_path)
+    # Arrays are materialised below; close the NPZ handle after loading.
+    with np.load(param_path, allow_pickle=False) as saved:
+        params = {name: saved[name] for name in saved.files}
     vocab = set(metadata["vocab"])
     unk_token = metadata.get("unk_token", "<UNK>")
 
