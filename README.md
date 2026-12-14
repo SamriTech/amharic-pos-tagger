@@ -56,7 +56,7 @@ amharic-pos-tagger/
 │   ├── split_manifest.csv               # [Implemented] Article-to-split mapping & random seed
 │   ├── demo_sentences.txt               # [Implemented] 5 non-WIC Amharic sentences for CLI demo
 │   ├── gpac_sample_500.txt              # [Implemented] 500 sampled GPAC sentences
-│   └── gpac_gold_20.tsv                 # [Needs manual labels] 20 hand-tagged sentences
+│   └── gpac_gold_20.tsv                 # [Implemented] 20 hand-tagged gold sentences (373 tokens)
 │   ├── annotation/                      # [Implemented] Annotation sheets, filled by hand
 │
 ├── model/
@@ -80,13 +80,16 @@ amharic-pos-tagger/
 │   ├── viterbi_trace.txt                # [Implemented] Step-by-step 3–4 word trace
 │   ├── underflow_demo.txt               # [Implemented] Float64 underflow vs. log-space
 │   ├── viterbi_samples.tsv              # [Implemented] Decoded sample sentences w/ <UNK>
-│   ├── test_evaluation.csv              # [Created by the final test run] Frozen test metrics (overall/per-tag)
-│   ├── baseline_comparison.csv          # [Created by the final test run] HMM vs. Most-Frequent-Tag baseline
-│   ├── confusion_matrix.png             # [Created by the final test run] Row-normalized 31x31 matrix
-│   ├── top5_confusions.csv              # [Created by the final test run] Top 5 off-diagonal tag confusions
+│   ├── test_evaluation.csv              # [Implemented] Frozen test metrics (overall/per-tag)
+│   ├── baseline_comparison.csv          # [Implemented] HMM vs. Most-Frequent-Tag baseline
+│   ├── confusion_matrix.png             # [Implemented] Row-normalized 31x31 matrix
+│   ├── top5_confusions.csv              # [Implemented] Top 5 off-diagonal tag confusions
 │   ├── gpac_auto.tsv                    # [Implemented] 500 auto-tagged GPAC sentences
-│   ├── gpac_annotation_agreement.csv    # [Needs manual labels] Inter-annotator agreement
-│   └── error_analysis.csv               # [Needs test run and labels] Analysed WIC & GPAC errors
+│   ├── gpac_annotation_agreement.csv    # [Implemented] Inter-annotator agreement (77.2%)
+│   ├── gpac_adjudication.tsv            # [Implemented] Settled annotator disagreements, with reasons
+│   ├── gpac_evaluation.csv              # [Implemented] GPAC accuracy and macro F1 against the gold sample
+│   ├── gpac_per_tag.csv                 # [Implemented] GPAC per-tag precision, recall and F1
+│   └── error_analysis.csv               # [Implemented] 10 analysed errors (5 WIC test, 5 GPAC)
 │
 └── src/
     ├── __init__.py                      # [Implemented]
