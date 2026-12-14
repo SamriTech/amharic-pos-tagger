@@ -1,0 +1,2 @@
+sentences,tokens,accuracy,known_accuracy,unknown_accuracy,macro_f1,macro_f1_present_tags,tags_present,weighted_f1
+20,373,0.635389,0.852535,0.333333,0.352013,0.436496,25,0.624725
