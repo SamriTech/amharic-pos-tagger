@@ -1,46 +1,38 @@
-# Presentation Slides & Speaking Notes — Person 1
+# Person 1: Presentation Notes (2 Slides)
 
-**Role in Presentation (D10):** Problem overview, WIC corpus inspection & article-level split, and live saved-model CLI demonstration.  
-**Supporting Artifacts:** `src/inspect_wic.py`, `src/preprocess.py`, `src/tokenize.py`, `src/cli.py`, `results/corpus_summary.csv`, `results/preprocessing_log.csv`, `results/cli_demo.tsv`.
-
----
-
-## Slide 1 — Problem Statement & WIC Format Inspection
-
-### Slide Bullets
-- **Goal:** Supervised first-order HMM POS tagger for Amharic (WIC tagset, 31 tags), decoded from scratch with log-space Viterbi
-- **Raw WIC inspection (`wic.vert.gz`, SHA-256 recorded) before writing parser code:**
-  - 3 tab-separated columns: `word | POS tag | transliteration`
-  - `1,065` `<doc>` articles (`<title>`, `<dateline>`), **no `<s>` tags** → sentences delimited by `</title>`, `<doc>`, and `[።, !, ?]`
-  - Found **47 malformed lines**: 1 missing `PUNC` tag (`10941: ።\t::` → fixed), 15 stray 2-col footer numbers + 31 empty-word lines → dropped
-- **Exact token reconciliation:** `200,561 − 46 = 200,515` retained tokens (`8,078` sentences, `31` original WIC tags kept; punctuation preserved)
-
-### Speaker Notes (~45 sec)
-> "Our project builds a supervised first-order HMM POS tagger for Amharic from scratch. Before writing any parser code, we inspected `wic.vert.gz` and caught two key details: WIC uses three columns—word, POS tag, and transliteration—and has no `<s>` sentence tags, so sentences end at `</title>` and Ethiopic full stops. Inspection also caught 47 malformed lines: we restored one missing `PUNC` tag on line 10,941 and dropped 46 invalid empty or stray numeric lines, reconciling all 200,515 retained tokens exactly."
+**Role:** Problem overview, WIC inspection & article-level split, and live CLI demonstration.  
+**Artifacts:** `src/inspect_wic.py`, `src/preprocess.py`, `src/tokenize.py`, `src/cli.py`, `results/corpus_summary.csv`, `results/preprocessing_log.csv`, `results/cli_demo.tsv`.
 
 ---
 
-## Slide 2 — Leak-Free 80/10/10 Article-Level Split
+## Slide 1: WIC Inspection, Cleaning & Article-Level Split
 
-### Slide Bullets
-- **Split by article (`article_id`), NOT by sentence** (`seed = 42`, saved in `data/split_manifest.csv`)
-- **Zero article overlap** verified across `train`, `validation`, and `test`:
-  - **Train (80%):** `852` articles | `6,417` sentences | `158,774` tokens | `31` tags
-  - **Validation (10%):** `106` articles | `847` sentences | `21,215` tokens | `30` tags
-  - **Test (10%):** `107` articles | `814` sentences | `20,526` tokens | `30` tags
-- **Top tags:** `N` (35.6%), `NP` (16.7%), `VP` (7.7%), `PUNC` (6.9%), `V` (6.3%)
-
-### Speaker Notes (~35 sec)
-> "To prevent data leakage from sentences in the same news story appearing in both training and test, we split WIC strictly by article ID using seed 42: 852 train, 106 validation, and 107 held-out test articles. The test split was locked away until all hyperparameters were frozen."
+- **Goal:** Supervised first-order HMM POS tagger for Amharic (`31` original WIC tags; log-space Viterbi from scratch).
+- **Raw WIC inspection (`wic.vert.gz`, SHA-256 recorded):**
+  - 3 columns (`word | POS tag | transliteration`); `1,065` `<doc>` articles; **no `<s>` tags** (sentences split on `</title>`, `<doc>`, `[።, !, ?]`).
+  - **47 malformed lines caught:** `1` missing `PUNC` tag fixed (`10941: ።\t::`), `46` dropped (`15` stray footer numbers + `31` empty words).
+  - **Exact reconciliation:** `200,561 − 46 = 200,515` retained tokens (`8,078` sentences); punctuation & all `31` tags kept.
+- **Leak-free 80/10/10 split by article (`seed = 42`, zero article overlap):**
+  - Train: `852` articles (`6,417` sents, `158,774` tokens, `31` tags)
+  - Validation: `106` articles (`847` sents, `21,215` tokens, `30` tags)
+  - Test: `107` articles (`814` sents, `20,526` tokens, `30` tags)
+- **Say:** "Before coding the parser, we inspected `wic.vert.gz` and found three columns, no `<s>` tags, and 47 malformed lines. We fixed one missing full-stop tag, dropped 46 invalid entries, and reconciled all 200,515 tokens exactly. To prevent leakage across sentences from the same story, we split strictly by article ID using seed 42."
 
 ---
 
-## Slide 3 — Shared Tokeniser & Live CLI Demonstration
+## Slide 2: Shared Tokeniser & Live CLI Demonstration
 
-### Slide Bullets
-- **Shared tokeniser (`src/tokenize.py`):** separates Ethiopic & standard punctuation (`።`, `፣`, `፤`, etc.) while keeping decimals (`6.8`) intact; reused by CLI and GPAC
-- **Runnable CLI (`src/cli.py`):** loads frozen `model/parameters.npz` & `model/metadata.json` directly from disk (**no retraining**), calls Viterbi, prints original words, predicted tags, and `[<UNK>]` markers
-- **Live Demo Command:**
-  ```bash
-  PYTHONUTF8=1 python -m src.cli --model-dir model --input-file data/demo_sentences.txt --output-tsv results/cli_demo.tsv
-  
+- **Shared tokeniser (`src/tokenize.py`):** separates Ethiopic & standard punctuation (`።`, `፣`, `፤`, etc.) while preserving decimals (`6.8`); reused by CLI and GPAC.
+- **Standalone CLI (`src/cli.py`):** loads frozen `model/parameters.npz` and `model/metadata.json` from disk (**no retraining**), calls `src.viterbi.decode`, prints original words, predicted tags, `[KNOWN]` / `[<UNK>]` markers, and log score.
+- **Live demo command (5 non-WIC sentences → `results/cli_demo.tsv`):**
+  `PYTHONUTF8=1 python -m src.cli --model-dir model --input-file data/demo_sentences.txt --output-tsv results/cli_demo.tsv`
+- **Observed output (`42` tokens: `32` known, `10` `<UNK>`):** context recovers plausible tags for unseen words like `የነገውን` (`NP`) and `ለማለፍ` (`VP`), while unseen `ጠዋት` (`VP`) and news-biased `ዘነበ` (`N`) illustrate OOV and domain-shift limits.
+- **Say:** "Here is our runnable CLI tagging five newly written sentences not in WIC. It loads the saved model directly from disk without retraining, preserves original Amharic text, and explicitly marks every out-of-vocabulary token as `<UNK>`."
+
+---
+
+## Likely Questions
+
+- **Why split by article instead of sentence?** Adjacent sentences in one news article share vocabulary and topics; splitting by article prevents data leakage into validation and test.
+- **Why keep punctuation tokens?** In verb-final Amharic syntax, punctuation provides strong transition cues (e.g., `V → PUNC` and `AUX → PUNC`).
+- **Why did validation and test have 30 tags instead of 31?** The rarest tag (`INT`) occurs only twice in WIC, and both occurrences landed in the training split.
