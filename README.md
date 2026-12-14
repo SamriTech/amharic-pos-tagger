@@ -19,6 +19,7 @@ A supervised, first-order Hidden Markov Model (HMM) part-of-speech (POS) tagger 
 * **Strict Test-Set Isolation:** All hyperparameter selection ($\alpha$, rare-word threshold $k$) and preprocessing/tokenization decisions are finalized on the training and validation splits only. `data/processed/test.jsonl` is evaluated exactly once under frozen model settings.
 
 ### 1.3 Verified WIC Corpus Statistics & Token Reconciliation
+* **Raw Source (`data/raw/wic.vert.gz`):** https://nlp.fi.muni.cz/projects/habit/download/wic.vert.gz (`SHA-256: b15d9bbd299f184cc0c4c48cd4176da197e99bebc47ccec766cfa8ecf0723f35`)
 * **Corpus Totals:** 1,065 news articles, 8,078 sentences, 200,515 retained tokens, and 31 unique original WIC POS tags.
 * **Token Reconciliation:**
   * Raw token lines parsed: `200,561`
@@ -261,7 +262,7 @@ Before merging changes to `main`, verify the following gates:
 
 ## 7. References
 
-* **Walta Information Center (WIC) Amharic POS Corpus:** Annotated Amharic news corpus comprising 1,065 articles and 31 POS tags.
+* **Walta Information Center (WIC) Amharic POS Corpus:** Annotated Amharic news corpus comprising 1,065 articles and 31 POS tags (source: https://nlp.fi.muni.cz/projects/habit/download/wic.vert.gz).
 * **General-Purpose Amharic Corpus (GPAC):** Unannotated Amharic text corpus used for out-of-domain tagging, `<UNK>` rate measurement, and manual gold-standard evaluation.
 * **Rabiner, L. R. (1989).** *A Tutorial on Hidden Markov Models and Selected Applications in Speech Recognition.* Proceedings of the IEEE, 77(2), 257–286.
 * **Jurafsky, D., & Martin, J. H.** *Speech and Language Processing* — Chapter on Hidden Markov Models and Part-of-Speech Tagging.
