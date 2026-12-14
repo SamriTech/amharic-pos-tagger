@@ -24,13 +24,16 @@ DEFAULT_ALPHA_GRID = (1.0, 0.1, 0.01)
 SPLIT_SEED = 42
 
 
+TEXT_SUFFIXES = {".json", ".jsonl", ".csv", ".tsv", ".txt", ".py"}
+
+
 def file_sha256(path: str) -> str:
-    """Compute SHA-256 hex digest for provenance tracking."""
-    h = hashlib.sha256()
+    """Compute SHA-256 hex digest, ignoring Windows CRLF line endings on text files."""
     with open(path, "rb") as f:
-        for chunk in iter(lambda: f.read(8192), b""):
-            h.update(chunk)
-    return h.hexdigest()
+        data = f.read()
+    if os.path.splitext(path)[1].lower() in TEXT_SUFFIXES:
+        data = data.replace(b"\r\n", b"\n")
+    return hashlib.sha256(data).hexdigest()
 
 
 def load_sentences_jsonl(path: str) -> List[dict]:

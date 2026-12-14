@@ -197,7 +197,7 @@ def main():
         for subset in ["train", "validation", "test"]:
             sents = []
             out_path = os.path.join(PROCESSED_DIR, f"{subset}.jsonl")
-            with open(out_path, "w", encoding="utf-8") as jf:
+            with open(out_path, "w", encoding="utf-8", newline="\n") as jf:
                 for aid in article_order:
                     if aid not in splits[subset]:
                         continue

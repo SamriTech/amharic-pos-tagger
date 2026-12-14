@@ -14,6 +14,7 @@ from src.train import (
     count_hmm_events,
     estimate_parameters,
     extract_tag_inventory,
+    file_sha256,
     load_sentences_jsonl,
     run_validation_grid,
     save_model_artifacts,
@@ -138,6 +139,16 @@ class TestHMMTraining(unittest.TestCase):
         self.assertNotIn("test.jsonl", src_text)
         for banned in ("import nltk", "from nltk", "hmmlearn", "spacy"):
             self.assertNotIn(banned, src_text)
+
+    def test_file_sha256_normalizes_crlf(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            crlf = os.path.join(tmpdir, "a.jsonl")
+            lf = os.path.join(tmpdir, "b.jsonl")
+            with open(crlf, "wb") as f:
+                f.write(b'{"a": 1}\r\n{"b": 2}\r\n')
+            with open(lf, "wb") as f:
+                f.write(b'{"a": 1}\n{"b": 2}\n')
+            self.assertEqual(file_sha256(crlf), file_sha256(lf))
 
     def test_real_train_invariants_if_present(self):
         train_path = "data/processed/train.jsonl"
