@@ -49,6 +49,27 @@ def test_single_annotator(tmp_path):
     assert "none (single annotator)" in (tmp_path / "gpac_annotators.csv").read_text()
 
 
+def test_one_annotator_on_some_sentences(tmp_path):
+    sample = tmp_path / "sample.txt"
+    sample.write_text("".join(f"ሀ ለ ሐ {n} ።\n" for n in range(30)), encoding="utf-8")
+    sheets, gold = tmp_path / "sheets", tmp_path / "gold.tsv"
+    annotation.make_sheets(str(sample), str(sheets))
+    for person in annotation.PEOPLE:
+        fill(sheets / f"{person}_primary.tsv", lambda r: "N")
+        fill(sheets / f"{person}_second.tsv", lambda r: "N")
+    manifest = sheets / "gold_ids.csv"
+    text = manifest.read_text(encoding="utf-8").replace(",P4,P3", ",,P3")
+    manifest.write_text(text, encoding="utf-8")
+    (sheets / "P4_primary.tsv").unlink()
+    annotation.agreement(str(sheets), "model", str(tmp_path))
+    assert (tmp_path / "gpac_annotation_agreement.csv").read_text().splitlines()[-1].startswith("all,80,80,")
+    annotation.build_gold(str(sheets), "model", str(tmp_path), str(gold))
+    assert len(annotation.read_table(gold)) == 100
+    manifest.write_text(text.replace(",,P3", ",,"), encoding="utf-8")
+    with pytest.raises(SystemExit, match="Nobody is assigned"):
+        annotation.build_gold(str(sheets), "model", str(tmp_path), str(gold))
+
+
 def test_annotation_round_trip(tmp_path):
     sample = tmp_path / "sample.txt"
     sample.write_text("".join(f"ሀ ለ ሐ {n} ።\n" for n in range(30)), encoding="utf-8")

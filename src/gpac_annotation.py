@@ -67,14 +67,24 @@ def make_sheets(sample_path: str, out_dir: str) -> None:
     print(f"Wrote 10 blank sheets to {out}/")
 
 
+def assignments(out_dir: str) -> dict:
+    """gold_id -> its row in gold_ids.csv. An empty primary or second means nobody has that role."""
+    with open(Path(out_dir) / "gold_ids.csv", encoding="utf-8") as handle:
+        return {row["gold_id"]: row for row in csv.DictReader(handle)}
+
+
 def read_labels(out_dir: str, role: str, tags: set) -> dict:
-    """(gold_id, token_index) -> (sentence_id, word, tag) from the filled sheets of one role."""
+    """(gold_id, token_index) -> (sentence_id, word, tag) for the sentences assigned in one role."""
+    assigned = assignments(out_dir)
     labels, problems = {}, []
-    for person in PEOPLE:
+    for person in sorted({row[role] for row in assigned.values() if row[role]}):
         path = Path(out_dir) / f"{person}_{role}.tsv"
-        rows = read_table(path)
-        missing = 0
-        for row in rows:
+        wanted = {gold_id: int(row["tokens"]) for gold_id, row in assigned.items() if row[role] == person}
+        missing, found = 0, 0
+        for row in read_table(path):
+            if row["gold_id"] not in wanted:
+                continue
+            found += 1
             tag = (row["tag"] or "").strip().upper()
             if not tag:
                 missing += 1
@@ -83,9 +93,22 @@ def read_labels(out_dir: str, role: str, tags: set) -> dict:
             labels[row["gold_id"], int(row["token_index"])] = (row["sentence_id"], row["word"], tag)
         if missing:
             problems.append(f"{path}: {missing} tokens have no tag")
+        if found != sum(wanted.values()):
+            problems.append(f"{path}: {found} rows for its sentences, expected {sum(wanted.values())}")
     if problems:
         raise SystemExit("Sheets are not ready:\n  " + "\n  ".join(problems))
     return labels
+
+
+def read_both(out_dir: str, tags: set) -> tuple:
+    """Both label sets, after checking that every sentence has at least one annotator."""
+    uncovered = [g for g, row in assignments(out_dir).items() if not (row["primary"] or row["second"])]
+    if uncovered:
+        raise SystemExit(f"Nobody is assigned to {', '.join(uncovered)}")
+    first, second = read_labels(out_dir, "primary", tags), read_labels(out_dir, "second", tags)
+    if any(first[key][:2] != second[key][:2] for key in first.keys() & second.keys()):
+        raise SystemExit("Primary and second sheets do not hold the same words; do not edit words or rows")
+    return first, second
 
 
 def agreement(out_dir: str, model_dir: str, results_dir: str) -> None:
@@ -93,18 +116,17 @@ def agreement(out_dir: str, model_dir: str, results_dir: str) -> None:
     adjudication = results / "gpac_adjudication.tsv"
     if adjudication.exists() and any(row["agreed_tag"] for row in read_table(adjudication)):
         raise SystemExit(f"{adjudication} already has decisions; move it away first")
-    tags = set(load_model(model_dir)["tags"])
-    first, second = read_labels(out_dir, "primary", tags), read_labels(out_dir, "second", tags)
-    if {k: v[:2] for k, v in first.items()} != {k: v[:2] for k, v in second.items()}:
-        raise SystemExit("Primary and second sheets do not hold the same tokens; do not edit words or rows")
-    with open(Path(out_dir) / "gold_ids.csv", encoding="utf-8") as handle:
-        primary_of = {row["gold_id"]: row["primary"] for row in csv.DictReader(handle)}
+    first, second = read_both(out_dir, set(load_model(model_dir)["tags"]))
+    shared = sorted(first.keys() & second.keys())
+    if not shared:
+        raise SystemExit("No sentence has two annotators, so there is no agreement to measure")
+    assigned = assignments(out_dir)
     matched, total, disagreements = defaultdict(int), defaultdict(int), []
-    for key in sorted(first):
+    for key in shared:
         gold_id, index = key
         sentence_id, word, a = first[key]
         b = second[key][2]
-        for group in (f"{primary_of[gold_id]}+{SECOND[primary_of[gold_id]]}", "all"):
+        for group in (f"{assigned[gold_id]['primary']}+{assigned[gold_id]['second']}", "all"):
             total[group] += 1
             matched[group] += a == b
         if a != b:
@@ -114,7 +136,8 @@ def agreement(out_dir: str, model_dir: str, results_dir: str) -> None:
     write_table(adjudication,
                 ["gold_id", "sentence_id", "token_index", "word", "primary_tag", "second_tag", "agreed_tag", "reason"],
                 disagreements, delimiter="\t")
-    print(f"Agreement {matched['all']}/{total['all']} = {matched['all'] / total['all']:.1%}; "
+    print(f"Agreement {matched['all']}/{total['all']} = {matched['all'] / total['all']:.1%} "
+          f"on {len({key[0] for key in shared})} double-tagged sentences; "
           f"fill agreed_tag and reason for {len(disagreements)} tokens in {adjudication}")
 
 
@@ -126,6 +149,8 @@ def build_single_gold(out_dir: str, model_dir: str, results_dir: str, gold_path:
     if not name.strip():
         raise SystemExit("Give the annotator's name")
     labels = read_labels(out_dir, "primary", set(load_model(model_dir)["tags"]))
+    if {key[0] for key in labels} != set(assignments(out_dir)):
+        raise SystemExit("A single annotator must tag all the sentences in the primary sheets")
     write_gold(gold_path, [[key[0], value[0], key[1], value[1], value[2]] for key, value in sorted(labels.items())])
     write_table(results / "gpac_annotators.csv", ["annotator", "sentences", "tokens", "agreement_check"],
                 [[name.strip(), len({key[0] for key in labels}), len(labels), "none (single annotator)"]])
@@ -138,13 +163,13 @@ def write_gold(gold_path: str, rows: list) -> None:
 
 def build_gold(out_dir: str, model_dir: str, results_dir: str, gold_path: str) -> None:
     tags = set(load_model(model_dir)["tags"])
-    first, second = read_labels(out_dir, "primary", tags), read_labels(out_dir, "second", tags)
+    first, second = read_both(out_dir, tags)
     decided = {(r["gold_id"], int(r["token_index"])): r
                for r in read_table(Path(results_dir) / "gpac_adjudication.tsv")}
     rows = []
-    for key in sorted(first):
-        sentence_id, word, tag = first[key]
-        if tag != second[key][2]:
+    for key in sorted(first.keys() | second.keys()):
+        sentence_id, word, tag = first.get(key) or second[key]
+        if key in first and key in second and tag != second[key][2]:
             row = decided.get(key)
             tag = (row["agreed_tag"] or "").strip().upper() if row else ""
             if tag not in tags or not (row["reason"] or "").strip():
