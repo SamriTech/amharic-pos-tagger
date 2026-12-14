@@ -1,7 +1,5 @@
 # Person 4: report sections
 
-> Draft status: every score below is from the **validation** split. Fill the fields marked `[TEST]` from `results/` after the final test run. Delete this note before submission.
-
 ## Chapter 2 subsection: Evaluating taggers and earlier Amharic results
 
 Part-of-speech taggers are usually scored by token accuracy, the share of tokens that receive the correct tag. Accuracy alone can mislead when a few tags dominate, so we also report precision, recall and F1 per tag. Macro F1 gives every tag equal weight and exposes weak performance on rare tags, while weighted F1 reflects the tag distribution of the corpus. A most-frequent-tag baseline shows how much of the score comes from the words alone, without context.
@@ -22,41 +20,43 @@ Where a score was undefined because a tag was never predicted or never occurred,
 |---|---|---:|---:|---:|---:|---:|
 | Validation | HMM | 78.88% | 89.49% | 34.13% | 0.4996 | 0.7852 |
 | Validation | Most-frequent-tag baseline | 78.48% | 90.26% | 28.76% | 0.4992 | 0.7741 |
-| **Test** | **HMM** | `[TEST]` | `[TEST]` | `[TEST]` | `[TEST]` | `[TEST]` |
-| **Test** | **Most-frequent-tag baseline** | `[TEST]` | `[TEST]` | `[TEST]` | `[TEST]` | `[TEST]` |
+| **Test** | **HMM** | **79.55%** | **90.45%** | **31.31%** | **0.5308** | **0.7920** |
+| **Test** | **Most-frequent-tag baseline** | 79.12% | 90.85% | 27.18% | 0.5154 | 0.7806 |
 
-Validation contains 21,215 tokens: 17,151 known and 4,064 unknown (19.2%).
+The test split contains 20,526 tokens: 16,744 known and 3,782 unknown (18.4%). Validation contains 21,215 tokens: 17,151 known and 4,064 unknown (19.2%). Test accuracy is close to validation accuracy for both systems, so there is no sign that the chosen settings were overfitted to the validation split.
 
-On validation the HMM is only 0.40 percentage points more accurate than the baseline. The transition model helps on unknown words (+5.4 points), where the previous tag is useful evidence, but the HMM is slightly worse on known words (−0.8 points). The HMM alone is right on 983 tokens and the baseline alone on 898, so most of what context gains is lost again elsewhere.
+On the test set the HMM is only 0.43 percentage points more accurate than the baseline. The transition model helps on unknown words (+4.1 points), where the previous tag is useful evidence, but the HMM is slightly worse on known words (−0.4 points). The HMM alone is right on 873 tokens and the baseline alone on 784, so most of what context gains is lost again elsewhere.
 
-Unknown words are the main weakness. They make up 19.2% of validation tokens but 59.8% of the HMM's errors (2,677 of 4,480). All of them share one `<UNK>` emission probability per tag, so the model cannot use the prefixes and suffixes that carry much of the grammatical information in an Amharic word.
+Unknown words are the main weakness. They make up 18.4% of test tokens but 61.9% of the HMM's errors (2,598 of 4,197). All of them share one `<UNK>` emission probability per tag, so the model cannot use the prefixes and suffixes that carry much of the grammatical information in an Amharic word.
 
 ### Strongest and weakest tags
 
-| Tag (validation) | Support | Precision | Recall | F1 |
+| Tag (test) | Support | Precision | Recall | F1 |
 |---|---:|---:|---:|---:|
-| PUNC | 1,455 | 0.998 | 0.994 | 0.996 |
-| PREP | 579 | 0.884 | 0.912 | 0.898 |
-| N | 7,553 | 0.859 | 0.881 | 0.870 |
-| VP | 1,717 | 0.536 | 0.583 | 0.559 |
-| VPC | 99 | 0.375 | 0.091 | 0.146 |
-| PRONPC | 8 | 0.000 | 0.000 | 0.000 |
+| PUNC | 1,379 | 0.998 | 0.994 | 0.996 |
+| PREP | 547 | 0.854 | 0.960 | 0.904 |
+| N | 7,410 | 0.864 | 0.891 | 0.878 |
+| VP | 1,533 | 0.536 | 0.599 | 0.566 |
+| VPC | 106 | 0.290 | 0.085 | 0.131 |
+| PRONPC | 13 | 0.000 | 0.000 | 0.000 |
 
-PUNC is nearly perfect because punctuation marks are a small, closed set. PREP is also strong, probably because it covers a limited set of frequent words. The weakest tags are mostly rare ones, such as ADJPC, NUMPC and PRONPC, with fewer than ten validation tokens each. VP is the important exception: it is frequent but still reaches only 0.559.
+PUNC is nearly perfect because punctuation marks are a small, closed set. PREP is also strong, probably because it covers a limited set of frequent words. The weakest tags are mostly rare ones: NUMC, NUMPC, PREPC, PRONC and PRONPC all score 0 and have at most 13 test tokens each. INT does not occur in the test split, so its F1 is also set to 0; macro F1 over the 30 tags that do occur is 0.5485. VP is the important exception: it is frequent but still reaches only 0.566.
 
 ### Most frequent confusions
 
-| Rank | Gold tag | Predicted tag | Validation tokens | Share of the gold tag |
+| Rank | Gold tag | Predicted tag | Test tokens | Share of the gold tag |
 |---:|---|---|---:|---:|
-| 1 | N | NP | 418 | 5.5% |
-| 2 | VP | NP | 264 | 15.4% |
-| 3 | NP | N | 241 | 6.7% |
-| 4 | NP | VP | 218 | 6.1% |
-| 5 | VP | N | 183 | 10.7% |
+| 1 | N | NP | 382 | 5.2% |
+| 2 | VP | NP | 261 | 17.0% |
+| 3 | NP | N | 223 | 6.7% |
+| 4 | NP | VP | 174 | 5.2% |
+| 5 | N | VP | 159 | 2.1% |
 
-All five are confusions among N, NP and VP. In WIC, NP and VP mark nouns and verbs with an attached preposition. The difference therefore often lies inside the word, which a whole-word model cannot see when the word is unknown.
+All five are confusions among N, NP and VP. In WIC, NP and VP mark nouns and verbs with an attached preposition. The difference therefore often lies inside the word, which a whole-word model cannot see when the word is unknown. The first four confusions are the same, in the same order, as on validation; only the fifth differs (VP tagged as N on validation).
 
-`[TEST]` Insert the test table from `results/top5_confusions.csv`, the figure `results/confusion_matrix.png` (gold tags in rows, predictions in columns, each row sums to 1), and check whether these patterns also hold on the test set.
+![Row-normalised confusion matrix of the HMM on the test set](../results/confusion_matrix.png)
+
+*Confusion matrix of the HMM on the test set. Gold tags are in rows and predicted tags in columns. Each row with gold tokens sums to 1.*
 
 ### Reproducibility
 
