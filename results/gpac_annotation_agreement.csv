@@ -1,0 +1,5 @@
+pair,matching_tokens,tokens,agreement
+P1+P4,58,75,0.773333
+P2+P1,70,75,0.933333
+P3+P2,45,74,0.608108
+all,173,224,0.772321
