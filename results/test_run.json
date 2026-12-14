@@ -1,0 +1,16 @@
+{
+  "first_run_utc": "2026-12-14T12:41:08+00:00",
+  "model_metadata_sha256": "2a983fc9be55b15fd492824688799fca62c66a5d5a9ac4e2810e0492e75ac949",
+  "test_sha256": "8f26e1dc38bcdce4f41538284e5bae06156ae3e5e4b53190368a3712df3ad932",
+  "k": 1,
+  "alpha": 0.01,
+  "predictions_sha256": "cc950ac1feba5c40ea4683112901257aa0989f4ca23d5dfad2d05a224fa75ec1",
+  "accuracy": {
+    "HMM": 0.7955276235019,
+    "Most-frequent-tag baseline": 0.7911916593588619
+  },
+  "macro_f1": {
+    "HMM": 0.5308439692548469,
+    "Most-frequent-tag baseline": 0.5153531312756975
+  }
+}

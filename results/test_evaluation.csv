@@ -1,0 +1,75 @@
+system,scope,label,support,predicted,correct,accuracy,precision,recall,f1
+HMM,overall,ALL,20526,,16329,0.795528,,,
+HMM,known,ALL,16744,,15145,0.904503,,,
+HMM,unknown,ALL,3782,,1184,0.313062,,,
+HMM,macro_avg,31 tags,20526,,,,,,0.530844
+HMM,macro_avg_present,30 tags,20526,,,,,,0.548539
+HMM,weighted_avg,ALL,20526,,,,,,0.792049
+HMM,tag,ADJ,941,802,694,,0.865337,0.737513,0.796328
+HMM,tag,ADJC,22,12,9,,0.750000,0.409091,0.529412
+HMM,tag,ADJP,238,147,75,,0.510204,0.315126,0.389610
+HMM,tag,ADJPC,11,4,3,,0.750000,0.272727,0.400000
+HMM,tag,ADV,230,208,137,,0.658654,0.595652,0.625571
+HMM,tag,AUX,92,103,69,,0.669903,0.750000,0.707692
+HMM,tag,CONJ,150,135,118,,0.874074,0.786667,0.828070
+HMM,tag,INT,0,0,0,,0.000000,0.000000,0.000000
+HMM,tag,N,7410,7639,6603,,0.864380,0.891093,0.877533
+HMM,tag,NC,453,290,248,,0.855172,0.547461,0.667564
+HMM,tag,NP,3322,4036,2742,,0.679386,0.825406,0.745311
+HMM,tag,NPC,226,154,89,,0.577922,0.393805,0.468421
+HMM,tag,NUMC,7,0,0,,0.000000,0.000000,0.000000
+HMM,tag,NUMCR,587,507,452,,0.891519,0.770017,0.826325
+HMM,tag,NUMOR,30,25,25,,1.000000,0.833333,0.909091
+HMM,tag,NUMP,249,182,163,,0.895604,0.654618,0.756381
+HMM,tag,NUMPC,3,0,0,,0.000000,0.000000,0.000000
+HMM,tag,PREP,547,615,525,,0.853659,0.959781,0.903614
+HMM,tag,PREPC,1,0,0,,0.000000,0.000000,0.000000
+HMM,tag,PRON,119,86,69,,0.802326,0.579832,0.673171
+HMM,tag,PRONC,8,1,0,,0.000000,0.000000,0.000000
+HMM,tag,PRONP,148,174,118,,0.678161,0.797297,0.732919
+HMM,tag,PRONPC,13,1,0,,0.000000,0.000000,0.000000
+HMM,tag,PUNC,1379,1374,1371,,0.997817,0.994199,0.996004
+HMM,tag,UNC,15,12,5,,0.416667,0.333333,0.370370
+HMM,tag,V,1293,1170,1012,,0.864957,0.782676,0.821762
+HMM,tag,VC,28,12,6,,0.500000,0.214286,0.300000
+HMM,tag,VN,539,434,372,,0.857143,0.690167,0.764645
+HMM,tag,VP,1533,1713,918,,0.535902,0.598826,0.565619
+HMM,tag,VPC,106,31,9,,0.290323,0.084906,0.131387
+HMM,tag,VREL,826,659,497,,0.754173,0.601695,0.669360
+Most-frequent-tag baseline,overall,ALL,20526,,16240,0.791192,,,
+Most-frequent-tag baseline,known,ALL,16744,,15212,0.908505,,,
+Most-frequent-tag baseline,unknown,ALL,3782,,1028,0.271814,,,
+Most-frequent-tag baseline,macro_avg,31 tags,20526,,,,,,0.515353
+Most-frequent-tag baseline,macro_avg_present,30 tags,20526,,,,,,0.532532
+Most-frequent-tag baseline,weighted_avg,ALL,20526,,,,,,0.780614
+Most-frequent-tag baseline,tag,ADJ,941,772,680,,0.880829,0.722635,0.793929
+Most-frequent-tag baseline,tag,ADJC,22,11,8,,0.727273,0.363636,0.484848
+Most-frequent-tag baseline,tag,ADJP,238,113,63,,0.557522,0.264706,0.358974
+Most-frequent-tag baseline,tag,ADJPC,11,1,1,,1.000000,0.090909,0.166667
+Most-frequent-tag baseline,tag,ADV,230,166,128,,0.771084,0.556522,0.646465
+Most-frequent-tag baseline,tag,AUX,92,91,73,,0.802198,0.793478,0.797814
+Most-frequent-tag baseline,tag,CONJ,150,127,117,,0.921260,0.780000,0.844765
+Most-frequent-tag baseline,tag,INT,0,0,0,,0.000000,0.000000,0.000000
+Most-frequent-tag baseline,tag,N,7410,10172,7174,,0.705269,0.968151,0.816062
+Most-frequent-tag baseline,tag,NC,453,268,243,,0.906716,0.536424,0.674064
+Most-frequent-tag baseline,tag,NP,3322,2689,2363,,0.878765,0.711318,0.786225
+Most-frequent-tag baseline,tag,NPC,226,102,78,,0.764706,0.345133,0.475610
+Most-frequent-tag baseline,tag,NUMC,7,0,0,,0.000000,0.000000,0.000000
+Most-frequent-tag baseline,tag,NUMCR,587,494,446,,0.902834,0.759796,0.825162
+Most-frequent-tag baseline,tag,NUMOR,30,25,25,,1.000000,0.833333,0.909091
+Most-frequent-tag baseline,tag,NUMP,249,177,160,,0.903955,0.642570,0.751174
+Most-frequent-tag baseline,tag,NUMPC,3,0,0,,0.000000,0.000000,0.000000
+Most-frequent-tag baseline,tag,PREP,547,608,520,,0.855263,0.950640,0.900433
+Most-frequent-tag baseline,tag,PREPC,1,0,0,,0.000000,0.000000,0.000000
+Most-frequent-tag baseline,tag,PRON,119,81,65,,0.802469,0.546218,0.650000
+Most-frequent-tag baseline,tag,PRONC,8,1,0,,0.000000,0.000000,0.000000
+Most-frequent-tag baseline,tag,PRONP,148,181,120,,0.662983,0.810811,0.729483
+Most-frequent-tag baseline,tag,PRONPC,13,0,0,,0.000000,0.000000,0.000000
+Most-frequent-tag baseline,tag,PUNC,1379,1374,1371,,0.997817,0.994199,0.996004
+Most-frequent-tag baseline,tag,UNC,15,0,0,,0.000000,0.000000,0.000000
+Most-frequent-tag baseline,tag,V,1293,1042,967,,0.928023,0.747873,0.828266
+Most-frequent-tag baseline,tag,VC,28,13,7,,0.538462,0.250000,0.341463
+Most-frequent-tag baseline,tag,VN,539,432,372,,0.861111,0.690167,0.766220
+Most-frequent-tag baseline,tag,VP,1533,932,762,,0.817597,0.497065,0.618256
+Most-frequent-tag baseline,tag,VPC,106,15,9,,0.600000,0.084906,0.148760
+Most-frequent-tag baseline,tag,VREL,826,639,488,,0.763693,0.590799,0.666212
