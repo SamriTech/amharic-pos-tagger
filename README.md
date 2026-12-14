@@ -48,15 +48,16 @@ amharic-pos-tagger/
 ├── data/
 │   ├── raw/
 │   │   ├── wic.vert.gz                  # [Implemented] Raw WIC corpus (immutable)
-│   │   └── gpac.txt                     # [Module Planned / Interface Defined] Raw GPAC corpus
+│   │   └── gpac.txt                     # [Download, not in git] Raw GPAC corpus (1 GB)
 │   ├── processed/
 │   │   ├── train.jsonl                  # [Implemented] 80% article split (852 articles)
 │   │   ├── validation.jsonl             # [Implemented] 10% article split (106 articles)
 │   │   └── test.jsonl                   # [Implemented] 10% article split (107 articles)
 │   ├── split_manifest.csv               # [Implemented] Article-to-split mapping & random seed
 │   ├── demo_sentences.txt               # [Implemented] 5 non-WIC Amharic sentences for CLI demo
-│   ├── gpac_sample_500.txt              # [Module Planned / Interface Defined] Extracted GPAC sample
-│   └── gpac_gold_20.tsv                 # [Module Planned / Interface Defined] 20 adjudicated gold sentences
+│   ├── gpac_sample_500.txt              # [Implemented] 500 sampled GPAC sentences
+│   └── gpac_gold_20.tsv                 # [Needs manual labels] 20 hand-tagged sentences
+│   ├── annotation/                      # [Implemented] Annotation sheets, filled by hand
 │
 ├── model/
 │   ├── .gitkeep                         # [Implemented]
@@ -83,9 +84,9 @@ amharic-pos-tagger/
 │   ├── baseline_comparison.csv          # [Created by the final test run] HMM vs. Most-Frequent-Tag baseline
 │   ├── confusion_matrix.png             # [Created by the final test run] Row-normalized 31x31 matrix
 │   ├── top5_confusions.csv              # [Created by the final test run] Top 5 off-diagonal tag confusions
-│   ├── gpac_auto.tsv                    # [Module Planned / Interface Defined] >= 500 auto-tagged GPAC sentences
-│   ├── gpac_annotation_agreement.csv    # [Module Planned / Interface Defined] Inter-annotator agreement metrics
-│   └── error_analysis.csv               # [Module Planned / Interface Defined] Categorized WIC & GPAC error cases
+│   ├── gpac_auto.tsv                    # [Implemented] 500 auto-tagged GPAC sentences
+│   ├── gpac_annotation_agreement.csv    # [Needs manual labels] Inter-annotator agreement
+│   └── error_analysis.csv               # [Needs test run and labels] Analysed WIC & GPAC errors
 │
 └── src/
     ├── __init__.py                      # [Implemented]
@@ -100,7 +101,8 @@ amharic-pos-tagger/
     ├── baseline.py                      # [Implemented] Most-frequent-tag baseline
     ├── evaluate.py                      # [Implemented] Metrics & confusion matrix generator
     ├── pipeline.py                      # [Implemented] End-to-end reproduction runner
-    └── gpac.py                          # [Module Planned / Interface Defined] GPAC sampling, tagging & analysis
+    ├── gpac.py                          # [Implemented] GPAC sampling and tagging
+    └── gpac_annotation.py               # [Implemented] Annotation sheets, agreement, gold file, scores
 ```
 
 ---
@@ -192,10 +194,14 @@ Open a pull request against `main` once all verification checks pass. Do not com
   * Stops if the model or decoder differs from `results/decoder/model_freeze.json`. The first test run is recorded in `results/test_run.json`; later runs must reproduce it exactly.
 
 * **`src/pipeline.py`** `[Implemented]`
-  * Rebuilds the results from the raw corpus in `build/pipeline/`, then compares each file with the committed copy. It never overwrites the frozen model. Runs `src/gpac.py` once that module exists.
+  * Rebuilds the results from the raw corpus in `build/pipeline/`, then compares each file with the committed copy. It never overwrites the frozen model. Also rebuilds the GPAC sample, tags, agreement and scores (see 5.5).
 
-* **`src/gpac.py`** `[Module Planned / Interface Defined]`
-  * Extracts and segments $\ge 500$ GPAC sentences, tokenizes with `src/tokenize.py`, applies the frozen HMM tagger, measures `<UNK>` rate, computes inter-annotator agreement on `data/gpac_gold_20.tsv`, and logs error analysis into `results/error_analysis.csv`.
+* **`src/gpac.py`** `[Implemented]`
+  * Streams the raw corpus, writes GPAC's `፡፡` and `::` full stops as `።`, splits sentences after `።`, `?`, `!` and `፧`, and keeps sentences of 5–60 tokens that end in one of these and are at least half Amharic.
+  * Takes a seeded sample (`seed=42`) of 500 distinct sentences, tokenizes with `src/tokenize.py`, tags with the frozen model and reports the `<UNK>` share and examples.
+
+* **`src/gpac_annotation.py`** `[Implemented]`
+  * Makes blank annotation sheets for 20 of the sampled sentences, computes inter-annotator agreement, builds the gold file and reports accuracy and macro F1. Tags are entered by people only.
 
 ---
 
@@ -241,7 +247,26 @@ PYTHONUTF8=1 python -m src.pipeline
 ```
 Rebuilds the split, model, decoder evidence, CLI demo and evaluation from `data/raw/wic.vert.gz` and reports whether each file matches the saved one. The exit code is 0 only if all of them match. The test set is included once `results/test_run.json` exists.
 
-### 5.6 Automated Tests
+### 5.6 GPAC Application and Evaluation
+Download `GPAC.txt` (about 1 GB) from [the assignment's dataset link](https://drive.google.com/file/d/1jEOAORylTBAiNKes_JerD6gFF7cnLFyr/view?usp=sharing) and save it as `data/raw/gpac.txt`. Its checksum is in `results/gpac_source.json`. Only `inspect` and `sample` need the raw file.
+```bash
+PYTHONUTF8=1 python -m src.gpac inspect   # -> results/gpac_source.json
+PYTHONUTF8=1 python -m src.gpac sample    # -> data/gpac_sample_500.txt, results/gpac_selection.csv, gpac_exclusions.csv
+PYTHONUTF8=1 python -m src.gpac           # -> results/gpac_auto.tsv, gpac_unknown_*.csv
+
+PYTHONUTF8=1 python -m src.gpac_annotation sheets      # blank sheets in data/annotation/ (never overwrites)
+# Two annotators per sentence:
+PYTHONUTF8=1 python -m src.gpac_annotation agreement   # then fill agreed_tag and reason in results/gpac_adjudication.tsv
+PYTHONUTF8=1 python -m src.gpac_annotation gold
+# Or one person who tagged all five *_primary.tsv sheets (no agreement score):
+PYTHONUTF8=1 python -m src.gpac_annotation gold --single-annotator "Full Name"
+PYTHONUTF8=1 python -m src.gpac_annotation score       # -> results/gpac_evaluation.csv, gpac_per_tag.csv
+```
+With two annotators per sentence, record who did each batch using the `primary` and `second` columns of `data/annotation/gold_ids.csv` and the team roster in the report.
+
+The full pipeline (5.5) repeats the sampling only when `data/raw/gpac.txt` is present; otherwise it tags the committed sample and says that sampling was skipped.
+
+### 5.7 Automated Tests
 ```bash
 PYTHONUTF8=1 python -m pytest -q
 ```

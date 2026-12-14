@@ -8,9 +8,12 @@ model in model/. Each rebuilt file is then compared with the committed one:
 text exactly, numbers within 1e-9. The exit code is 0 only if all match.
 
 Stages: preprocess/split -> train + validation grid -> Viterbi evidence ->
-CLI demo -> evaluation on validation -> evaluation on test -> GPAC.
+CLI demo -> evaluation on validation -> evaluation on test -> GPAC sampling,
+tagging, annotation agreement, gold file and scores.
 The test stage runs once results/test_run.json exists (a verification rerun)
-or when --final-test is given. The GPAC stage runs once src/gpac.py exists.
+or when --final-test is given. GPAC is re-sampled from data/raw/gpac.txt (1 GB, not in git) when that file is
+present; otherwise the committed sample is tagged and sampling is reported as
+skipped. The manual labels and adjudication decisions are fixed inputs.
 """
 
 import argparse
@@ -82,11 +85,15 @@ def prepare_workspace(workspace: Path) -> None:
         shutil.rmtree(workspace)
     workspace.mkdir(parents=True)
     shutil.copytree(ROOT / "src", workspace / "src", ignore=shutil.ignore_patterns("__pycache__"))
-    shutil.copytree(ROOT / "data/raw", workspace / "data/raw")
+    shutil.copytree(ROOT / "data/raw", workspace / "data/raw",
+                    ignore=shutil.ignore_patterns("gpac.txt"))  # 1 GB; tagging uses the committed sample
     for item in (ROOT / "data").iterdir():
         if item.is_file() and item.name != "split_manifest.csv":
             shutil.copy2(item, workspace / "data" / item.name)
     (workspace / "results").mkdir()
+    # GPAC tagging and scoring check the frozen model and read the manual gold file.
+    (workspace / "results/decoder").mkdir()
+    shutil.copy2(ROOT / "results/decoder/model_freeze.json", workspace / "results/decoder")
     test_record = ROOT / "results/test_run.json"
     if test_record.exists():
         shutil.copy2(test_record, workspace / "results/test_run.json")
@@ -98,6 +105,40 @@ def run(workspace: Path, name: str, *arguments: str) -> None:
     environment = {**os.environ, "PYTHONUTF8": "1", "PYTHONPATH": str(workspace)}
     subprocess.run([sys.executable, "-m", *arguments], cwd=workspace, env=environment, check=True)
     print(f"    done in {time.perf_counter() - started:.1f}s", flush=True)
+
+
+def run_gpac(workspace: Path) -> tuple[list, list]:
+    """Rebuild the GPAC numbers. Returns (files to compare, what was skipped)."""
+    outputs, skipped = [], []
+    raw = ROOT / "data/raw/gpac.txt"
+    if raw.exists():
+        run(workspace, "GPAC source facts", "src.gpac", "inspect", "--raw", str(raw))
+        run(workspace, "GPAC sampling from the raw corpus", "src.gpac", "sample", "--raw", str(raw))
+        outputs += ["data/gpac_sample_500.txt", "results/gpac_source.json",
+                    "results/gpac_selection.csv", "results/gpac_exclusions.csv"]
+    else:
+        skipped.append("GPAC sampling (put the raw corpus at data/raw/gpac.txt)")
+    run(workspace, "GPAC tagging", "src.gpac")
+    outputs += [f"results/{name}" for name in (
+        "gpac_auto.tsv", "gpac_unknown_summary.csv", "gpac_unknown_examples.csv")]
+
+    gold = ROOT / "data/gpac_gold_20.tsv"
+    if not gold.exists():
+        skipped.append("GPAC gold evaluation (no data/gpac_gold_20.tsv yet)")
+        return outputs, skipped
+    shutil.copytree(ROOT / "data/annotation", workspace / "data/annotation")
+    if (ROOT / "results/gpac_annotation_agreement.csv").exists():
+        run(workspace, "GPAC annotator agreement", "src.gpac_annotation", "agreement")
+        shutil.copy2(ROOT / "results/gpac_adjudication.tsv", workspace / "results/gpac_adjudication.tsv")
+        run(workspace, "GPAC gold file", "src.gpac_annotation", "gold")
+        outputs.append("results/gpac_annotation_agreement.csv")
+    else:
+        with open(ROOT / "results/gpac_annotators.csv", newline="", encoding="utf-8") as handle:
+            name = next(csv.DictReader(handle))["annotator"]
+        run(workspace, "GPAC gold file", "src.gpac_annotation", "gold", "--single-annotator", name)
+    run(workspace, "GPAC scores", "src.gpac_annotation", "score")
+    outputs += ["data/gpac_gold_20.tsv", "results/gpac_evaluation.csv", "results/gpac_per_tag.csv"]
+    return outputs, skipped
 
 
 def main() -> int:
@@ -117,8 +158,7 @@ def main() -> int:
     run(workspace, "Evaluate on validation", "src.evaluate", "--split", "validation")
     if run_test:
         run(workspace, "Evaluate on the WIC test set", "src.evaluate", "--split", "test", "--final")
-    if (ROOT / "src/gpac.py").exists():
-        run(workspace, "GPAC", "src.gpac")
+    gpac_outputs, gpac_skipped = run_gpac(workspace)
 
     outputs = [f"data/processed/{split}.jsonl" for split in SPLITS]
     outputs += ["data/split_manifest.csv", "model/parameters.npz", "model/metadata.json"]
@@ -130,14 +170,16 @@ def main() -> int:
     if run_test:
         outputs += [f"results/{name}" for name in ("test_evaluation.csv", "test_predictions.tsv", *EVALUATION_FILES)]
 
+    outputs += gpac_outputs
+
     print("\n=== Compare with the saved files")
     statuses = {name: compare(ROOT / name, workspace / name) for name in outputs}
     for name, status in statuses.items():
         print(f"  {status:<14} {name}")
     if not run_test:
         print("  skipped        WIC test set (no recorded run; see --final-test)")
-    if not (ROOT / "src/gpac.py").exists():
-        print("  skipped        GPAC (src/gpac.py is not in the repository yet)")
+    for reason in gpac_skipped:
+        print(f"  skipped        {reason}")
     matched = sum(status == "match" for status in statuses.values())
     print(f"\n{matched} of {len(statuses)} files match. Rebuilt files are in {workspace}")
     return 0 if matched == len(statuses) else 1
